@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <link rel="icon" href="https://cdn.pixabay.com/photo/2017/07/06/17/13/calculator-2478633_640.png" type="image/x-icon">
+
+  <style>
+    body {
+      background-color: black;
+    
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 40px;
+      color: white;
+      font-weight: bold;
+    }
+
+    #calculator {
+      width: 350px;
+      height: 550px;
+      background-color: #eaedef;
+      margin: 20px auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgb(35, 170, 194), 0 6px 20px rgb(18, 163, 105);
+      padding-top: 10px;
+    }
+
+    #result {
+      height: 120px;
+    }
+
+    #history {
+      text-align: right;
+      height: 20px;
+      margin: 0 20px;
+      padding-top: 20px;
+      font-size: 25px;
+      color: #5d5d5d;
+    }
+
+    #output {
+      text-align: right;
+      height: 60px;
+      margin: 10px 20px;
+      font-size: 35px;
+    }
+
+    #keyboard {
+      height: 400px;
+      padding: 15px;
+    }
+
+    .operator, .number, .empty {
+      width: 50px;
+      height: 50px;
+      margin: 15px;
+      float: left;
+      border-radius: 50%;
+      border: none;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .operator:active, .number:active {
+      font-size: 12px;
+    }
+
+    .number, .empty {
+      background-color: #eaedef;
+    }
+
+    .operator:focus, .number:focus, .empty:focus {
+      outline: none;
+    }
+
+    /* Button colors */
+    button:nth-child(1), button:nth-child(3) { background-color: #ffa500; }
+    button:nth-child(4) { background-color: #20b2aa; }
+    button:nth-child(8) { background-color: #67bb52; }
+    button:nth-child(12) { background-color: #f08080; }
+    button:nth-child(16) { background-color: #7d93e0; }
+    button:nth-child(20) { background-color: #9477af; }
+
+    .number:hover {
+  background-color: #4c4c4c;
+    color: white;
+}
+
+.operator:hover {
+      background-color: #4c4c4c;
+    color: white;
+ 
+}
+
+.empty:hover {
+  background-color: #f0f0f0;
+}
+
+    #history-value, #output-value {
+      margin: 0;
+      padding: 0;
+    }
+
+    #history-value {
+      color: #5d5d5d;
+    }
+
+    #output-value {
+      color: black;
+    }
+
+  </style>
+</head>
+
+<body>
+  <h1>Calculator</h1>
+
+  <div id="calculator">
+    <div id="result">
+      <div id="history"><p id="history-value"></p></div>
+      <div id="output"><p id="output-value"></p></div>
+    </div>
+
+    <div id="keyboard">
+      <button class="operator" id="clear">C</button>
+      <button class="operator" id="backspace">CE</button>
+      <button class="operator" id="%">%</button>
+      <button class="operator" id="/">&#247;</button>
+      <button class="number" id="7">7</button>
+      <button class="number" id="8">8</button>
+      <button class="number" id="9">9</button>
+      <button class="operator" id="*">&times;</button>
+      <button class="number" id="4">4</button>
+      <button class="number" id="5">5</button>
+      <button class="number" id="6">6</button>
+      <button class="operator" id="-">-</button>
+      <button class="number" id="1">1</button>
+      <button class="number" id="2">2</button>
+      <button class="number" id="3">3</button>
+      <button class="operator" id="+">+</button>
+      <button class="empty"></button>
+      <button class="number" id="0">0</button>
+      <button class="empty"></button>
+      <button class="operator" id="=">=</button>
+    </div>
+  </div>
+
+  <script>
+    function getPrevious() {
+      return document.getElementById("history-value").innerText;
+    }
+
+    function printPrevious(num) {
+      document.getElementById("history-value").innerText = num;
+    }
+
+    function getOutput() {
+      return document.getElementById("output-value").innerText;
+    }
+
+    function printOutput(num) {
+      if (num === "") {
+        document.getElementById("output-value").innerText = "";
+      } else {
+        document.getElementById("output-value").innerText = formatNumber(num);
+      }
+    }
+
+    function formatNumber(num) {
+      if (num === "-") return "";
+      const n = Number(num);
+      return n.toLocaleString("en");
+    }
+
+    function reverseFormat(num) {
+      return Number(num.replace(/,/g, ""));
+    }
+
+    // Operator handling
+    const operators = document.getElementsByClassName("operator");
+    for (let i = 0; i < operators.length; i++) {
+      operators[i].addEventListener("click", function () {
+        if (this.id === "clear") {
+          printPrevious("");
+          printOutput("");
+        } else if (this.id === "backspace") {
+          let output = reverseFormat(getOutput()).toString();
+          if (output) {
+            output = output.slice(0, -1);
+            printOutput(output);
+          }
+        } else {
+          let output = getOutput();
+          let history = getPrevious();
+          if (output === "" && history !== "") {
+            if (isNaN(history[history.length - 1])) {
+              history = history.slice(0, -1);
+            }
+          }
+
+          if (output !== "" || history !== "") {
+            output = output === "" ? output : reverseFormat(output);
+            history = history + output;
+
+            if (this.id === "=") {
+              try {
+                const result = eval(history);
+                printOutput(result);
+                printPrevious("");
+              } catch (e) {
+                printOutput("Error");
+              }
+            } else {
+              history += this.id;
+              printPrevious(history);
+              printOutput("");
+            }
+          }
+        }
+      });
+    }
+
+    // Number handling
+    const numbers = document.getElementsByClassName("number");
+    for (let i = 0; i < numbers.length; i++) {
+      numbers[i].addEventListener("click", function () {
+        let output = reverseFormat(getOutput()).toString();
+        if (!isNaN(output)) {
+          output += this.id;
+          printOutput(output);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
